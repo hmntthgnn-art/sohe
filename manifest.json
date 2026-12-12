@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "Student Pathway",
+  "short_name": "Pathway",
+  "description": "Your learning, tasks and campus updates in one place.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f7fc",
+  "theme_color": "#0056d2",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
