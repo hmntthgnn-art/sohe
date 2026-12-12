@@ -1,4 +1,12 @@
-(() => {
+(() => {const SUPABASE_URL = "https://nkrrxscilqvkjvxcxcix.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_uUtXhmwC3uY4uYmfgM1cMQ_H6SBtDMA";
+
+const supabase = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+        let cloudStudent = null;
   const $ = (s, root=document) => root.querySelector(s);
   const $$ = (s, root=document) => [...root.querySelectorAll(s)];
   const STORE = "studentPathway_v1";
@@ -28,16 +36,112 @@
   let deferredPrompt = null;
   function loadState(){try{return {...demo,...JSON.parse(localStorage.getItem(STORE)||"{}")}}catch{return structuredClone(demo)}}
   function save(){localStorage.setItem(STORE,JSON.stringify(state));updateBadges()}
-  function currentUser(){return state.students.find(s=>s.id===state.session)||state.students[0]}
+  function currentUser(){
+  return cloudStudent || state.students.find(s=>s.id===state.session) || state.students[0];
+}
   function esc(v=""){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
   function toast(msg){const el=$("#toast");el.textContent=msg;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2600)}
   function initials(name){return (name||"S").split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase()}
-  function updateBadges(){const n=state.messages.filter(m=>!m.read).length;["#side-unread","#bottom-unread"].forEach(s=>{const e=$(s);if(e){e.textContent=n;e.classList.toggle("hidden",!n)}})}
-  function setTheme(theme){state.theme=theme;const actual=theme==="system"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):theme;document.documentElement.dataset.theme=actual;save();$$(".theme-options button").forEach(b=>b.classList.toggle("active",b.dataset.theme===theme))}
-  function showAuth(which){$("#auth-screen").classList.toggle("hidden",which!=="login");$("#register-screen").classList.toggle("hidden",which!=="register");$("#app-shell").classList.add("hidden")}
-  function login(user,pass){const found=state.students.find(s=>s.username.toLowerCase()===user.toLowerCase()&&s.password===pass);if(!found){toast("Login details not found. Try the demo credentials.");return}state.session=found.id;save();showApp()}
-  function showApp(){showAuth("app");$("#app-shell").classList.remove("hidden");setTheme(state.theme||"system");render();updateBadges()}
-  function logout(){delete state.session;save();showAuth("login");toast("You have logged out.")}
+ function showAuth(which) {
+  $("#auth-screen").classList.toggle("hidden", which !== "login");
+  $("#register-screen").classList.toggle("hidden", which !== "register");
+  $("#app-shell").classList.add("hidden");
+}
+ function showApp() {
+  showAuth("app");
+  $("#app-shell").classList.remove("hidden");
+  setTheme(state.theme || "system");
+  render();
+  updateBadges();
+}
+  async function login(email, password) {
+  try {
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: email,
+      password: password
+    });
+
+    if (error) throw error;
+
+    const user = data.user;
+
+    const { data: profile, error: profileError } = await supabase
+      .from("profiles")
+      .select("*")
+      .eq("id", user.id)
+      .single();
+
+    if (profileError) throw profileError;
+
+    cloudStudent = {
+      id: user.id,
+      username: profile.college_id,
+      name: profile.full_name,
+      email: profile.email,
+      program: "BCA",
+      semester: 1,
+      batch: "New student",
+      roll: profile.college_id,
+      phone: "",
+      address: ""
+    };
+
+    showApp();
+    toast("Login successful!");
+
+  } catch (error) {
+    toast(error.message);
+  }
+}
+
+   
+ async function logout() {
+  const { error } = await supabase.auth.signOut();
+
+  if (error) {
+    toast(error.message);
+    return;
+  }
+
+  cloudStudent = null;
+  showAuth("login");
+  toast("You have logged out.");
+}async function loadCloudProfile() {
+  const { data: { user }, error: userError } = await supabase.auth.getUser();
+
+  if (userError || !user) {
+    cloudStudent = null;
+    showAuth("login");
+    return;
+  }
+
+  const { data: profile, error } = await supabase
+    .from("profiles")
+    .select("*")
+    .eq("id", user.id)
+    .single();
+
+  if (error) {
+    toast(error.message);
+    showAuth("login");
+    return;
+  }
+
+  cloudStudent = {
+    id: user.id,
+    username: profile.college_id,
+    name: profile.full_name,
+    email: profile.email,
+    program: "BCA",
+    semester: 1,
+    batch: "New student",
+    roll: profile.college_id,
+    phone: "",
+    address: ""
+  };
+
+  showApp();
+}
   function navigate(view){currentView=view;render();$$("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===view));window.scrollTo({top:0,behavior:"smooth"})}
   function pageHead(title,sub,extra=""){return `<div class="page-heading"><div><p class="eyebrow">${title.toUpperCase()}</p><h2>${sub}</h2></div>${extra}</div>`}
   function ring(p){return `<svg class="ring" viewBox="0 0 100 100" aria-label="${p}% progress"><circle cx="50" cy="50" r="41" fill="none" stroke="var(--line)" stroke-width="9"/><circle cx="50" cy="50" r="41" fill="none" stroke="var(--blue)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${2*Math.PI*41}" stroke-dashoffset="${2*Math.PI*41*(1-p/100)}" transform="rotate(-90 50 50)"/><text x="50" y="56" text-anchor="middle">${p}%</text></svg>`}
@@ -59,17 +163,86 @@
     $("#view-container").addEventListener("change",e=>{if(e.target.id==="semester-select"||e.target.id==="profile-semester"){currentUser().semester=+e.target.value;save();render();toast("Semester updated.")}});
     $("#view-container").addEventListener("input",e=>{if(e.target.id==="global-search")searchAll(e.target.value)});
     $("#view-container").addEventListener("submit",e=>{if(e.target.id==="leave-form"){e.preventDefault();const d=Object.fromEntries(new FormData(e.target));state.leaveRequests.push({...d,status:"Pending"});state.pendingLeave++;save();closeModal();render();toast("Leave request submitted.")}});
-    $("#mark-read").onclick=()=>{state.messages.forEach(m=>m.read=true);save();render();toast("All messages marked as read.")};
-    $("#logout-button").onclick=logout;$("#sidebar-logout").onclick=logout;$("#theme-quick").onclick=()=>setTheme((document.documentElement.dataset.theme==="dark")?"light":"dark");
+  document.addEventListener("click", e => {
+  if (e.target.closest("#mark-read")) {
+    state.messages.forEach(m => m.read = true);
+    save();
+    render();
+    toast("All messages marked as read.");
+    return;
   }
+
+  if (e.target.closest("#logout-button, #sidebar-logout")) {
+    logout();
+    return;
+  }
+
+  if (e.target.closest("#theme-quick")) {
+    setTheme(
+      document.documentElement.dataset.theme === "dark"
+        ? "light"
+        : "dark"
+    );
+  }
+});  }
   function searchAll(q){const box=$("#search-results");if(!box)return;const term=q.trim().toLowerCase();if(!term){box.innerHTML="";return}const matches=[];Object.values(state.subjects).flat().forEach(s=>{if(s.join(" ").toLowerCase().includes(term))matches.push({title:s[0]+" — "+s[1],type:"Subject"})});state.tasks.forEach(t=>{if((t.title+" "+t.detail).toLowerCase().includes(term))matches.push({title:t.title,type:"Task"})});state.messages.forEach(m=>{if((m.title+" "+m.body).toLowerCase().includes(term))matches.push({title:m.title,type:"Notice"})});box.innerHTML=`<section class="card"><b>Search results (${matches.length})</b><div class="result-list" style="margin-top:10px">${matches.length?matches.slice(0,8).map(m=>`<div class="result-item"><small class="course-code">${m.type}</small><br>${esc(m.title)}</div>`).join(""):"No matching results found."}</div></section>`}
   $("#login-form").addEventListener("submit",e=>{e.preventDefault();login($("#login-user").value.trim(),$("#login-password").value)});
-  $("#register-form").addEventListener("submit",e=>{e.preventDefault();const name=$("#reg-name").value.trim(),username=$("#reg-id").value.trim(),email=$("#reg-email").value.trim(),password=$("#reg-password").value;if(state.students.some(s=>s.username.toLowerCase()===username.toLowerCase())){toast("That student ID is already registered.");return}const student={id:username.toLowerCase(),username,password,name,email,program:"BCA",semester:1,batch:"New student",roll:username};state.students.push(student);state.session=student.id;save();showApp();toast("Account created in this browser.")});
+ $("#register-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const name = $("#reg-name").value.trim();
+  const username = $("#reg-id").value.trim();
+  const email = $("#reg-email").value.trim();
+  const password = $("#reg-password").value;
+
+  if (!name || !username || !email || !password) {
+    toast("Please fill in all fields.");
+    return;
+  }
+
+  try {
+    const { data, error } = await supabase.auth.signUp({
+      email: email,
+      password: password,
+      options: {
+        data: {
+          full_name: name,
+          college_id: username
+        }
+      }
+    });
+
+    if (error) throw error;
+
+    if (!data.session) {
+      toast("Registration successful! Check your email to confirm your account.");
+      showAuth("login");
+      return;
+    }
+
+    toast("Account created successfully!");
+  } catch (error) {
+    toast(error.message);
+  }
+});
   $("#toggle-password").onclick=()=>{const p=$("#login-password");p.type=p.type==="password"?"text":"password"};
   $("#show-register").onclick=()=>showAuth("register");$("#show-login").onclick=()=>showAuth("login");
   document.addEventListener("DOMContentLoaded",()=>{});
   bind();
-  if(state.session&&state.students.some(s=>s.id===state.session))showApp();else showAuth("login");
+  supabase.auth.getSession().then(async ({ data, error }) => {
+  if (error) {
+    toast(error.message);
+    showAuth("login");
+    return;
+  }
+
+  if (data.session) {
+    await loadCloudProfile();
+  } else {
+    cloudStudent = null;
+    showAuth("login");
+  }
+});
   if("serviceWorker" in navigator && location.protocol!=="file:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(err=>console.warn("Service worker registration failed",err)))}
   window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;$("#install-banner").classList.remove("hidden")});
   $("#install-app").onclick=async()=>{if(!deferredPrompt){toast("Use your browser menu and choose Install app or Add to Home screen.");return}deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;$("#install-banner").classList.add("hidden")};
