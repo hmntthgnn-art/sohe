@@ -20,4 +20,4 @@ self.addEventListener("fetch", event => {
     }).catch(() => cached);
     return cached || network;
   }));
-});ser
+});
