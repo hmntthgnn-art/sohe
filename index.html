@@ -1,140 +1,85 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Attendance Management System</title>
-
-    <link rel="stylesheet" href="style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0056d2">
+  <meta name="description" content="Student Pathway — your learning, tasks and campus updates in one place.">
+  <title>Student Pathway</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
+  <div id="app">
+    <section id="auth-screen" class="auth-screen">
+      <div class="auth-card">
+        <div class="brand-mark">🎓</div>
+        <p class="eyebrow">YOUR CAMPUS COMPANION</p>
+        <h1>Student Pathway</h1>
+        <p class="muted auth-tagline">Learn · Grow · Achieve</p>
+        <form id="login-form" class="form-stack">
+          <label>College ID or username<input id="login-user" autocomplete="username" placeholder="e.g. 2BCA12" required></label>
+          <label>Password<div class="password-wrap"><input id="login-password" type="password" autocomplete="current-password" placeholder="Enter your password" required><button type="button" class="eye-btn" id="toggle-password" aria-label="Show password">👁</button></div></label>
+          <button class="btn primary full" type="submit">Log in as Student <span>→</span></button>
+        </form>
+        <div class="demo-note"><strong>Demo access</strong><br>Username: <code>2BCA12</code> &nbsp; Password: <code>student123</code></div>
+        <p class="auth-switch">New student? <button id="show-register" class="text-btn">Register here</button></p>
+      </div>
+      <div id="install-banner" class="install-banner hidden">
+        <div><strong>Install Student App</strong><small>Quick access and offline support</small></div>
+        <button id="install-app" class="btn small primary">Install app</button>
+        <button id="dismiss-install" class="icon-btn" aria-label="Dismiss">×</button>
+      </div>
+    </section>
 
-    <header>
-        <h1>Attendance Management System</h1>
-        <p>Manage student attendance easily</p>
-    </header>
+    <section id="register-screen" class="auth-screen hidden">
+      <div class="auth-card">
+        <div class="brand-mark">🎓</div><p class="eyebrow">GET STARTED</p><h1>Create account</h1>
+        <p class="muted auth-tagline">Register your student profile</p>
+        <form id="register-form" class="form-stack">
+          <label>Full name<input id="reg-name" required placeholder="Your full name"></label>
+          <label>College ID / username<input id="reg-id" required placeholder="e.g. 2BCA20"></label>
+          <label>Email<input id="reg-email" type="email" required placeholder="you@example.com"></label>
+          <label>Password<input id="reg-password" type="password" minlength="6" required placeholder="At least 6 characters"></label>
+          <button class="btn primary full" type="submit">Create student account →</button>
+        </form>
+        <p class="auth-switch">Already registered? <button id="show-login" class="text-btn">Log in</button></p>
+        <p class="tiny muted">Demo registration is stored only in this browser.</p>
+      </div>
+    </section>
 
-    <main class="container">
+    <div id="app-shell" class="app-shell hidden">
+      <aside class="sidebar">
+        <a class="side-brand" href="#" data-view="home"><span class="brand-mark mini">🎓</span><span>Student<br><b>Pathway</b></span></a>
+        <p class="side-label">MENU</p>
+        <nav class="side-nav">
+          <button data-view="home" class="nav-item active"><span>⌂</span>Home</button>
+          <button data-view="academics" class="nav-item"><span>▤</span>Academics</button>
+          <button data-view="tasks" class="nav-item"><span>✓</span>Tasks</button>
+          <button data-view="inbox" class="nav-item"><span>✉</span>Inbox <i id="side-unread" class="badge">3</i></button>
+          <button data-view="profile" class="nav-item"><span>◎</span>Profile</button>
+        </nav>
+        <div class="sidebar-bottom"><div class="mini-user"><div class="avatar" id="side-avatar">H</div><div><b id="side-name">Student</b><small>Student account</small></div></div><button class="nav-item logout-link" id="sidebar-logout">↪ Log out</button></div>
+      </aside>
 
-        <!-- Dashboard -->
-        <section class="dashboard">
+      <main class="main-area">
+        <header class="topbar"><div><span class="eyebrow">STUDENT PORTAL</span><h2 id="top-title">Overview</h2></div><div class="top-actions"><button id="theme-quick" class="icon-btn" title="Toggle theme">☼</button><button class="top-avatar" data-view="profile" id="top-avatar">H</button></div></header>
+        <div id="view-container" class="view-container"></div>
+      </main>
 
-            <div class="card">
-                <h3>Total Students</h3>
-                <p id="totalStudents">0</p>
-            </div>
+      <nav class="bottom-nav">
+        <button data-view="home" class="bottom-item active"><span>⌂</span>Home</button>
+        <button data-view="academics" class="bottom-item"><span>▤</span>Academics</button>
+        <button data-view="tasks" class="bottom-item"><span>✓</span>Tasks</button>
+        <button data-view="inbox" class="bottom-item"><span>✉</span>Inbox <i id="bottom-unread" class="badge">3</i></button>
+        <button data-view="profile" class="bottom-item"><span>◎</span>Profile</button>
+      </nav>
+    </div>
+  </div>
 
-            <div class="card">
-                <h3>Present</h3>
-                <p id="presentCount">0</p>
-            </div>
-
-            <div class="card">
-                <h3>Absent</h3>
-                <p id="absentCount">0</p>
-            </div>
-
-            <div class="card">
-                <h3>Attendance</h3>
-                <p id="attendancePercentage">0%</p>
-            </div>
-
-        </section>
-
-        <!-- Add Student -->
-        <section class="panel">
-
-            <h2>Add Student</h2>
-
-            <div class="form">
-
-                <input
-                    type="text"
-                    id="studentName"
-                    placeholder="Enter student name"
-                >
-
-                <input
-                    type="text"
-                    id="studentRoll"
-                    placeholder="Enter roll number"
-                >
-
-                <button onclick="addStudent()">
-                    Add Student
-                </button>
-
-            </div>
-
-        </section>
-
-        <!-- Attendance -->
-        <section class="panel">
-
-            <h2>Mark Attendance</h2>
-
-            <label for="attendanceDate">Select Date:</label>
-
-            <input type="date" id="attendanceDate">
-
-            <input
-                type="text"
-                id="searchStudent"
-                placeholder="Search student..."
-                oninput="displayStudents()"
-            >
-
-            <div class="table-container">
-
-                <table>
-
-                    <thead>
-                        <tr>
-                            <th>Roll No.</th>
-                            <th>Student Name</th>
-                            <th>Attendance</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
-
-                    <tbody id="studentTable"></tbody>
-
-                </table>
-
-            </div>
-
-            <button onclick="saveAttendance()" class="save-btn">
-                Save Attendance
-            </button>
-
-        </section>
-
-        <!-- Report -->
-        <section class="panel">
-
-            <h2>Attendance Report</h2>
-
-            <button onclick="downloadReport()">
-                Download CSV Report
-            </button>
-
-            <button onclick="showHistory()">
-                View Attendance History
-            </button>
-
-            <div id="history"></div>
-
-        </section>
-
-    </main>
-
-    <footer>
-        <p>Attendance Management System | SOHE</p>
-    </footer>
-
-    <script src="script.js"></script>
-
+  <div id="modal-root"></div>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="script.js"></script>
 </body>
 </html>
