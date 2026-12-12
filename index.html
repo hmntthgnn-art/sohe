@@ -3,17 +3,138 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SOHE | My First Website</title>
+
+    <title>Attendance Management System</title>
+
+    <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
-    <h1>Welcome to SOHE!</h1>
+    <header>
+        <h1>Attendance Management System</h1>
+        <p>Manage student attendance easily</p>
+    </header>
 
-    <p>This is my first website.</p>
+    <main class="container">
 
-    <button onclick="alert('Welcome to SOHE!')">
-        Click Me
-    </button>
+        <!-- Dashboard -->
+        <section class="dashboard">
+
+            <div class="card">
+                <h3>Total Students</h3>
+                <p id="totalStudents">0</p>
+            </div>
+
+            <div class="card">
+                <h3>Present</h3>
+                <p id="presentCount">0</p>
+            </div>
+
+            <div class="card">
+                <h3>Absent</h3>
+                <p id="absentCount">0</p>
+            </div>
+
+            <div class="card">
+                <h3>Attendance</h3>
+                <p id="attendancePercentage">0%</p>
+            </div>
+
+        </section>
+
+        <!-- Add Student -->
+        <section class="panel">
+
+            <h2>Add Student</h2>
+
+            <div class="form">
+
+                <input
+                    type="text"
+                    id="studentName"
+                    placeholder="Enter student name"
+                >
+
+                <input
+                    type="text"
+                    id="studentRoll"
+                    placeholder="Enter roll number"
+                >
+
+                <button onclick="addStudent()">
+                    Add Student
+                </button>
+
+            </div>
+
+        </section>
+
+        <!-- Attendance -->
+        <section class="panel">
+
+            <h2>Mark Attendance</h2>
+
+            <label for="attendanceDate">Select Date:</label>
+
+            <input type="date" id="attendanceDate">
+
+            <input
+                type="text"
+                id="searchStudent"
+                placeholder="Search student..."
+                oninput="displayStudents()"
+            >
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Roll No.</th>
+                            <th>Student Name</th>
+                            <th>Attendance</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="studentTable"></tbody>
+
+                </table>
+
+            </div>
+
+            <button onclick="saveAttendance()" class="save-btn">
+                Save Attendance
+            </button>
+
+        </section>
+
+        <!-- Report -->
+        <section class="panel">
+
+            <h2>Attendance Report</h2>
+
+            <button onclick="downloadReport()">
+                Download CSV Report
+            </button>
+
+            <button onclick="showHistory()">
+                View Attendance History
+            </button>
+
+            <div id="history"></div>
+
+        </section>
+
+    </main>
+
+    <footer>
+        <p>Attendance Management System | SOHE</p>
+    </footer>
+
+    <script src="script.js"></script>
 
 </body>
 </html>
