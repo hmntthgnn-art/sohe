@@ -19,8 +19,7 @@
         <h1>Student Pathway</h1>
         <p class="muted auth-tagline">Learn · Grow · Achieve</p>
         <form id="login-form" class="form-stack">
-          <label>College ID or username<input id="login-user" autocomplete="username" placeholder="e.g. 2BCA12" required></label>
-          <label>Password<div class="password-wrap"><input id="login-password" type="password" autocomplete="current-password" placeholder="Enter your password" required><button type="button" class="eye-btn" id="toggle-password" aria-label="Show password">👁</button></div></label>
+          <label>Email address<input id="login-user" type="email" autocomplete="email" placeholder="you@example.com" required></label> <label>Password<div class="password-wrap"><input id="login-password" type="password" autocomplete="current-password" placeholder="Enter your password" required><button type="button" class="eye-btn" id="toggle-password" aria-label="Show password">👁</button></div></label>
           <button class="btn primary full" type="submit">Log in as Student <span>→</span></button>
         </form>
         <div class="demo-note"><strong>Demo access</strong><br>Username: <code>2BCA12</code> &nbsp; Password: <code>student123</code></div>
@@ -80,7 +79,7 @@
 
   <div id="modal-root"></div>
   <div id="toast" class="toast" role="status"></div>
-  <script src="script.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+ <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="script.js"></script>
 </body>
 </html>
